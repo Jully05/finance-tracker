@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\IncomeController;
 use Illuminate\Support\Facades\Route;
 
@@ -10,6 +11,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('pemasukan', [IncomeController::class, 'index'])->name('incomes.index');
     Route::post('pemasukan', [IncomeController::class, 'store'])->name('incomes.store');
+    Route::get('pengeluaran', [ExpenseController::class, 'index'])->name('expenses.index');
+    Route::post('pengeluaran', [ExpenseController::class, 'store'])->name('expenses.store');
 });
 
 require __DIR__.'/settings.php';

@@ -65,4 +65,15 @@ class User extends Authenticatable
     {
         return $this->hasMany(Category::class);
     }
+
+    public function ensureDefaultCategories(): void
+    {
+        if ($this->categories()->exists()) {
+            return;
+        }
+
+        foreach (['Makan', 'Minum', 'Belanja', 'Lainnya'] as $name) {
+            $this->categories()->create(['name' => $name]);
+        }
+    }
 }
