@@ -44,6 +44,7 @@ class DashboardController extends Controller
             'monthIncome' => (int) $thisMonth()->where('type', 'income')->sum('amount'),
             'monthExpense' => (int) $thisMonth()->where('type', 'expense')->sum('amount'),
             'monthLabel' => $now->locale('id')->translatedFormat('F Y'),
+            'budget' => $user->monthly_budget,
             'categories' => $user->orderedCategories()->get(),
             'activeCategory' => $activeCategory,
             'recent' => $recent,

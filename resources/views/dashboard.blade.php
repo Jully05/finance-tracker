@@ -17,11 +17,31 @@
                 <section class="rounded-card bg-gradient-to-br from-primary to-primary-container p-6 text-on-primary shadow-soft">
                     <div class="flex items-center justify-between">
                         <p class="type-label-lg opacity-90">Saldo saat ini</p>
+                            
                         <span class="rounded-full bg-white/20 px-3 py-1 type-label-md">{{ $monthLabel }}</span>
                     </div>
                     <p class="type-display-lg-mobile mt-3 lg:type-display-lg">
                         <x-ui.amount :value="$balance" />
                     </p>
+                    @if ($budget)
+                        @php($percent = min(100, (int) round($monthExpense / $budget * 100)))
+                        <div class="mt-5">
+                            <div class="flex items-center justify-between gap-2 type-label-md">
+                                <span class="opacity-90">Batas pengeluaran</span>
+                                <span><x-ui.amount :value="$monthExpense" /> / <x-ui.amount :value="$budget" /></span>
+                            </div>
+                            <div class="mt-2 h-2 overflow-hidden rounded-full bg-on-primary/25">
+                                <div class="h-full rounded-full bg-on-primary" style="width: {{ $percent }}%"></div>
+                            </div>
+                            @if ($monthExpense > $budget)
+                                <p class="mt-2 type-label-sm text-red-400">Melebihi batas sebesar <x-ui.amount :value="$monthExpense - $budget" /></p>
+                            @endif
+                        </div>
+                    @else
+                        <a href="{{ route('account.show') }}" wire:navigate class="mt-4 inline-flex type-label-md underline opacity-90">
+                            Atur batas pengeluaran bulanan
+                        </a>
+                    @endif
                 </section>
 
                 <div class="grid grid-cols-2 gap-3">

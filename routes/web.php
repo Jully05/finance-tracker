@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\DashboardController;
@@ -11,6 +12,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
     Route::view('ui-preview', 'ui-preview')->name('ui-preview');
 
+    Route::get('profil', [AccountController::class, 'show'])->name('account.show');
+    Route::put('profil/budget', [AccountController::class, 'updateBudget'])->name('account.budget');
     Route::post('kategori', [CategoryController::class, 'store'])->name('categories.store');
     Route::get('transaksi', [TransactionController::class, 'index'])->name('transactions.index');
     Route::post('transaksi', [TransactionController::class, 'store'])->name('transactions.store');
