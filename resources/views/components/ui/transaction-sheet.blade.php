@@ -22,6 +22,32 @@
         show() { this.view = 'form'; this.open = true; },
         hide() { this.open = false; },
         pick(id, name) { this.categoryId = id; this.categoryName = name; },
+        editId: @js(old('edit_id') ? (int) old('edit_id') : null),
+        today: @js(now()->toDateString()),
+        storeUrl: @js(route('transactions.store')),
+        baseUrl: @js(url('transaksi')),
+        get action() { return this.editId ? `${this.baseUrl}/${this.editId}` : this.storeUrl; },
+        start(detail) {
+            const t = detail?.transaction;
+            if (t) {
+                this.editId = t.id;
+                this.type = t.type;
+                this.amount = String(t.amount);
+                this.categoryId = t.category_id ?? null;
+                this.categoryName = t.category_name ?? null;
+                this.note = t.description ?? '';
+                this.date = t.transaction_date;
+            } else {
+                this.editId = null;
+                this.type = 'expense';
+                this.amount = '';
+                this.categoryId = null;
+                this.categoryName = null;
+                this.note = '';
+                this.date = this.today;
+            }
+            this.show();
+        },
         icons: @js(\App\Models\Category::ICONS),
         names: @js($sheetCategories->pluck('name')->values()),
         search: '',
@@ -67,7 +93,7 @@
         },
     }"
     x-init="@if ($errors->any() && old('transaction_date')) show() @endif"
-    x-on:open-transaction-sheet.window="show()"
+    x-on:open-transaction-sheet.window="start($event.detail)"
     x-on:keydown.escape.window="hide()"
     x-effect="document.body.classList.toggle('overflow-hidden', open)"
 >
@@ -87,7 +113,7 @@
             <div x-show="view === 'form'" class="flex min-h-0 flex-1 flex-col">
                 <div class="mx-auto mt-3 h-1 w-10 rounded-full bg-outline-variant lg:hidden"></div>
                 <div class="flex items-center justify-between px-5 pb-2 pt-3">
-                    <h2 class="type-title-lg text-on-surface">Tambah transaksi</h2>
+                    <h2 class="type-title-lg text-on-surface" x-text="editId ? 'Ubah transaksi' : 'Tambah transaksi'"></h2>
                     <button type="button" x-on:click="hide()" aria-label="Tutup"
                         class="inline-flex size-9 items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container">
                         <x-ui.icon name="close" />
@@ -96,8 +122,11 @@
 
                 <form method="POST" action="{{ route('transactions.store') }}"
                     class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5"
-                    style="padding-bottom: max(1.25rem, env(safe-area-inset-bottom))">
+                    style="padding-bottom: max(1.25rem, env(safe-area-inset-bottom))"
+                    x-bind:action="action">
                     @csrf
+                    <input type="hidden" name="_method" value="PUT" x-bind:disabled="editId === null">
+                    <input type="hidden" name="edit_id" x-bind:value="editId" x-bind:disabled="editId === null">
                     <input type="hidden" name="type" x-bind:value="type">
                     <input type="hidden" name="amount" x-bind:value="amount">
                     <input type="hidden" name="category_id" x-bind:value="type === 'expense' ? (categoryId ?? '') : ''">
@@ -173,8 +202,23 @@
                     </div>
 
                     <x-ui.button type="submit" class="w-full py-5" x-bind:disabled="! canSave">
-                        <span x-text="canSave ? `Simpan Rp ${formatted}` : 'Simpan transaksi'"></span>
+                        <span x-text="canSave ? (editId ? 'Simpan perubahan' : `Simpan Rp ${formatted}`) : 'Simpan transaksi'"></span>
                     </x-ui.button>
+                </form>
+                <form x-show="editId !== null" x-cloak method="POST" x-bind:action="action"
+                    x-data="{ confirming: false }" x-effect="if (! open) confirming = false"
+                    class="px-5" style="padding-bottom: max(1.25rem, env(safe-area-inset-bottom))">
+                    @csrf
+                    @method('DELETE')
+                    <button type="button" x-show="! confirming" x-on:click="confirming = true"
+                        class="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-error/40 type-label-lg text-error transition hover:bg-error-container/40">
+                        <x-ui.icon name="delete" class="text-[20px]" /> Hapus transaksi
+                    </button>
+                    <div x-show="confirming" x-cloak class="flex items-center gap-2">
+                        <p class="flex-1 type-body-md text-on-surface">Yakin ingin menghapus?</p>
+                        <x-ui.button variant="outline" size="sm" x-on:click="confirming = false">Batal</x-ui.button>
+                        <button type="submit" class="inline-flex h-9 items-center justify-center rounded-full bg-error px-4 type-label-md text-on-error">Ya, hapus</button>
+                    </div>
                 </form>
             </div>
 

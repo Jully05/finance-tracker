@@ -56,7 +56,10 @@
                     @endforeach
                 </div>
 
-                <h2 class="type-title-lg text-on-surface">Transaksi terbaru</h2>
+                <div class="flex items-center justify-between">
+                    <h2 class="type-title-lg text-on-surface">Transaksi terbaru</h2>
+                    <a href="{{ route('transactions.index') }}" wire:navigate class="type-label-lg text-primary">Lihat semua</a>
+                </div>
 
                 <x-ui.card class="divide-y divide-outline-variant/40" padding="px-4 py-1">
                     @forelse ($recent as $transaction)
