@@ -10,6 +10,7 @@ Route::view('/', 'welcome')->name('home');
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
 
+    Route::view('ui-preview', 'ui-preview')->name('ui-preview');
     Route::get('pemasukan', [IncomeController::class, 'index'])->name('incomes.index');
     Route::post('pemasukan', [IncomeController::class, 'store'])->name('incomes.store');
     Route::get('pengeluaran', [ExpenseController::class, 'index'])->name('expenses.index');

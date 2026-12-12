@@ -1,7 +1,7 @@
 <x-layouts::app :title="__('Dashboard')">
     <div class="flex w-full flex-1 flex-col gap-6">
 
-        <div class="rounded-xl bg-gradient-to-r from-blue-600 to-blue-800 p-6 text-white">
+        <div class="rounded-xl bg-linear-to-r from-blue-600 to-blue-800 p-6 text-white">
             <p class="text-sm opacity-80">Saldo saat ini</p>
             <p class="mt-1 text-3xl font-bold">Rp {{ number_format($balance, 0, ',', '.') }}</p>
             <div class="mt-4 flex gap-3">
