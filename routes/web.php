@@ -7,11 +7,10 @@ use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome')->name('home');
+Route::redirect('/', '/dashboard')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
-    Route::view('ui-preview', 'ui-preview')->name('ui-preview');
 
     Route::get('analitik', [AnalyticsController::class, 'index'])->name('analytics.index');
     Route::get('profil', [AccountController::class, 'show'])->name('account.show');
