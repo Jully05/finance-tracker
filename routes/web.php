@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\TransactionController;
@@ -12,6 +13,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
     Route::view('ui-preview', 'ui-preview')->name('ui-preview');
 
+    Route::get('analitik', [AnalyticsController::class, 'index'])->name('analytics.index');
     Route::get('profil', [AccountController::class, 'show'])->name('account.show');
     Route::put('profil/budget', [AccountController::class, 'updateBudget'])->name('account.budget');
     Route::post('kategori', [CategoryController::class, 'store'])->name('categories.store');
