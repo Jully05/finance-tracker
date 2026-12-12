@@ -3,10 +3,10 @@
     <div class="mx-auto flex max-w-md items-center justify-between rounded-card border border-outline-variant/40 bg-card/95 px-2 py-2 shadow-soft backdrop-blur">
         @foreach ($items as $i => $item)
             @if ($i === 2)
-                <a href="{{ route(config('navigation.add_route')) }}" wire:navigate aria-label="Tambah transaksi"
+                <button type="button" onclick="window.dispatchEvent(new CustomEvent('open-transaction-sheet'))" aria-label="Tambah transaksi"
                     class="-mt-9 inline-flex size-14 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary shadow-soft ring-4 ring-background transition active:scale-95">
                     <x-ui.icon name="add" class="text-[28px]" />
-                </a>
+                </button>
             @endif
 
             @php($active = request()->routeIs(...$item['match']))

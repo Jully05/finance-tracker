@@ -318,3 +318,6 @@ select:focus[data-flux-control] {
     font-weight: 500;
     line-height: 20px;
 }
+[x-cloak] {
+    display: none !important;
+}

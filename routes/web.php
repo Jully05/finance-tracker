@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\IncomeController;
@@ -11,6 +12,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
 
     Route::view('ui-preview', 'ui-preview')->name('ui-preview');
+    Route::post('transaksi', [TransactionController::class, 'store'])->name('transactions.store');
     Route::get('pemasukan', [IncomeController::class, 'index'])->name('incomes.index');
     Route::post('pemasukan', [IncomeController::class, 'store'])->name('incomes.store');
     Route::get('pengeluaran', [ExpenseController::class, 'index'])->name('expenses.index');

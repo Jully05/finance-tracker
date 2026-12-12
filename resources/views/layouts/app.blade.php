@@ -23,6 +23,8 @@
             </flux:toast.group>
         @endpersist
 
+        <x-ui.transaction-sheet />
+        <x-ui.toast />
         @fluxScripts
     </body>
 </html>

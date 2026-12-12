@@ -7,7 +7,7 @@
         <span class="type-headline-md text-on-surface">FincKer</span>
     </a>
 
-    <x-ui.button :href="route(config('navigation.add_route'))" icon="add" class="w-full">Tambah transaksi</x-ui.button>
+    <x-ui.button icon="add" class="w-full" onclick="window.dispatchEvent(new CustomEvent('open-transaction-sheet'))">Tambah transaksi</x-ui.button>
 
     <nav class="flex flex-col gap-1">
         @foreach ($items as $item)
