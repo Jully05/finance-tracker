@@ -22,6 +22,49 @@
         show() { this.view = 'form'; this.open = true; },
         hide() { this.open = false; },
         pick(id, name) { this.categoryId = id; this.categoryName = name; },
+        icons: @js(\App\Models\Category::ICONS),
+        names: @js($sheetCategories->pluck('name')->values()),
+        search: '',
+        extra: [],
+        creating: false,
+        newName: '',
+        newIcon: @js(\App\Models\Category::ICONS[0]),
+        createError: '',
+        saving: false,
+        matches(name) { return name.toLowerCase().includes(this.search.trim().toLowerCase()); },
+        get noMatch() {
+            return this.search.trim() !== '' && ![...this.names, ...this.extra.map(c => c.name)].some(n => this.matches(n));
+        },
+        async createCategory() {
+            if (this.newName.trim() === '' || this.saving) return;
+            this.saving = true;
+            this.createError = '';
+            try {
+                const res = await fetch(@js(route('categories.store')), {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': @js(csrf_token()),
+                    },
+                    body: JSON.stringify({ name: this.newName.trim(), icon: this.newIcon }),
+                });
+                const json = await res.json();
+                if (!res.ok) {
+                    this.createError = json.errors?.name?.[0] ?? json.errors?.icon?.[0] ?? 'Gagal membuat kategori.';
+                    return;
+                }
+                this.extra.push(json);
+                this.pick(json.id, json.name);
+                this.newName = '';
+                this.search = '';
+                this.creating = false;
+            } catch (e) {
+                this.createError = 'Gagal membuat kategori.';
+            } finally {
+                this.saving = false;
+            }
+        },
     }"
     x-init="@if ($errors->any() && old('transaction_date')) show() @endif"
     x-on:open-transaction-sheet.window="show()"
@@ -93,9 +136,14 @@
                             </span>
                             @foreach ($sheetCategories as $category)
                                 <span x-show="categoryId === {{ $category->id }}">
-                                    <x-ui.category-icon :name="$category->name" />
+                                    <x-ui.category-icon :name="$category->name" :icon="$category->icon" />
                                 </span>
                             @endforeach
+                            <template x-for="c in extra" :key="c.id">
+                                <span x-show="categoryId === c.id" class="inline-flex size-11 items-center justify-center rounded-input bg-secondary-container text-on-secondary-container">
+                                    <span class="material-symbols-outlined" x-text="c.icon"></span>
+                                </span>
+                            </template>
                         </span>
                         <span class="min-w-0 flex-1">
                             <span class="block type-label-md text-on-surface-variant">Kategori</span>
@@ -141,15 +189,69 @@
                 </div>
 
                 <div class="overflow-y-auto px-5" style="padding-bottom: max(1.25rem, env(safe-area-inset-bottom))">
-                    <div class="grid grid-cols-3 gap-3">
+                    <x-ui.input name="category_search" icon="search" placeholder="Cari kategori" autocomplete="off" x-model="search" />
+
+                    <div class="mt-4 grid grid-cols-3 gap-3">
                         @foreach ($sheetCategories as $category)
-                            <button type="button" x-on:click="pick({{ $category->id }}, @js($category->name))"
+                            <button type="button" x-show="matches(@js($category->name))" x-on:click="pick({{ $category->id }}, @js($category->name))"
                                 class="flex flex-col items-center gap-2 rounded-tile border p-3 transition active:scale-95"
                                 :class="categoryId === {{ $category->id }} ? 'border-primary bg-secondary-container' : 'border-outline-variant/60 bg-surface-container-low'">
-                                <x-ui.category-icon :name="$category->name" size="lg" />
+                                <x-ui.category-icon :name="$category->name" :icon="$category->icon" size="lg" />
                                 <span class="type-label-md text-on-surface">{{ $category->name }}</span>
                             </button>
                         @endforeach
+
+                        <template x-for="c in extra" :key="c.id">
+                            <button type="button" x-show="matches(c.name)" x-on:click="pick(c.id, c.name)"
+                                class="flex flex-col items-center gap-2 rounded-tile border p-3 transition active:scale-95"
+                                :class="categoryId === c.id ? 'border-primary bg-secondary-container' : 'border-outline-variant/60 bg-surface-container-low'">
+                                <span class="inline-flex size-14 items-center justify-center rounded-tile bg-secondary-container text-on-secondary-container">
+                                    <span class="material-symbols-outlined" x-text="c.icon"></span>
+                                </span>
+                                <span class="type-label-md text-on-surface" x-text="c.name"></span>
+                            </button>
+                        </template>
+                    </div>
+
+                    <p x-show="noMatch" class="mt-4 text-center type-body-md text-on-surface-variant">Kategori tidak ditemukan.</p>
+
+                    <div class="mt-5 rounded-tile border border-dashed border-outline-variant bg-surface-container-low p-4">
+                        <button type="button" x-show="! creating" x-on:click="creating = true; newName = search"
+                            class="flex w-full items-center gap-3 text-start">
+                            <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-input bg-primary/10 text-primary">
+                                <x-ui.icon name="auto_awesome" />
+                            </span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block type-title-md text-on-surface">Perlu kategori sendiri?</span>
+                                <span class="block type-label-md text-on-surface-variant">Buat untuk hewan peliharaan, side hustle, atau traveling</span>
+                            </span>
+                            <x-ui.icon name="add_circle" class="text-primary" />
+                        </button>
+
+                        <div x-show="creating" x-cloak class="flex flex-col gap-4">
+                            <x-ui.input name="new_category_name" label="Nama kategori" placeholder="Contoh: Hewan peliharaan"
+                                maxlength="30" autocomplete="off" x-model="newName" x-on:keydown.enter.prevent="createCategory()" />
+
+                            <div>
+                                <p class="mb-2 type-label-lg text-on-surface">Ikon</p>
+                                <div class="grid grid-cols-6 gap-2">
+                                    <template x-for="i in icons" :key="i">
+                                        <button type="button" x-on:click="newIcon = i" :aria-label="i"
+                                            class="inline-flex size-10 items-center justify-center rounded-input border transition"
+                                            :class="newIcon === i ? 'border-primary bg-secondary-container text-on-secondary-container' : 'border-outline-variant/60 text-on-surface-variant'">
+                                            <span class="material-symbols-outlined" x-text="i"></span>
+                                        </button>
+                                    </template>
+                                </div>
+                            </div>
+
+                            <p x-show="createError" x-text="createError" class="type-label-md text-error"></p>
+
+                            <div class="flex gap-2">
+                                <x-ui.button variant="outline" class="flex-1" x-on:click="creating = false; createError = ''">Batal</x-ui.button>
+                                <x-ui.button class="flex-1" x-on:click="createCategory()" x-bind:disabled="newName.trim() === '' || saving">Simpan kategori</x-ui.button>
+                            </div>
+                        </div>
                     </div>
 
                     <x-ui.button class="mt-5 w-full" x-on:click="view = 'form'" x-bind:disabled="categoryId === null">
