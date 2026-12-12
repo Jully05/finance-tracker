@@ -66,6 +66,13 @@ class User extends Authenticatable
         return $this->hasMany(Category::class);
     }
 
+    public function orderedCategories()
+    {
+        return $this->categories()
+            ->orderByRaw("name = 'Lainnya'")
+            ->orderBy('name');
+    }
+
     public function ensureDefaultCategories(): void
     {
         if ($this->categories()->exists()) {

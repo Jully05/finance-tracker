@@ -1,56 +1,71 @@
-<x-layouts::app :title="__('Dashboard')">
-    <div class="flex w-full flex-1 flex-col gap-6">
+<x-layouts::app :title="__('Beranda')">
+    <div class="flex flex-col gap-6">
 
-        <div class="rounded-xl bg-linear-to-r from-blue-600 to-blue-800 p-6 text-white">
-            <p class="text-sm opacity-80">Saldo saat ini</p>
-            <p class="mt-1 text-3xl font-bold">Rp {{ number_format($balance, 0, ',', '.') }}</p>
-            <div class="mt-4 flex gap-3">
-                <flux:button :href="route('incomes.index')" size="sm">+ Pemasukan</flux:button>
-                <flux:button :href="route('expenses.index')" size="sm">+ Pengeluaran</flux:button>
+        <header class="flex items-center gap-3">
+            <span class="inline-flex size-12 items-center justify-center rounded-full bg-primary-container text-on-primary-container type-title-md">
+                {{ auth()->user()->initials() }}
+            </span>
+            <div>
+                <p class="type-label-md text-on-surface-variant">{{ $greeting }},</p>
+                <p class="type-headline-md text-on-surface">{{ $firstName }}</p>
             </div>
-        </div>
+        </header>
 
-        <div class="grid gap-4 md:grid-cols-2">
-            <div class="rounded-xl border border-neutral-200 p-4 dark:border-neutral-700">
-                <p class="text-sm text-neutral-500">Pemasukan {{ $monthLabel }}</p>
-                <p class="mt-1 text-xl font-semibold text-green-600">Rp {{ number_format($monthIncome, 0, ',', '.') }}</p>
-            </div>
-            <div class="rounded-xl border border-neutral-200 p-4 dark:border-neutral-700">
-                <p class="text-sm text-neutral-500">Pengeluaran {{ $monthLabel }}</p>
-                <p class="mt-1 text-xl font-semibold text-red-600">Rp {{ number_format($monthExpense, 0, ',', '.') }}</p>
-            </div>
-        </div>
+        <div class="flex flex-col gap-6 lg:grid lg:grid-cols-5 lg:items-start">
 
-        <div class="grid gap-4 md:grid-cols-2">
-            <div class="rounded-xl border border-neutral-200 p-4 dark:border-neutral-700">
-                <flux:heading size="lg" class="mb-3">Pengeluaran per kategori</flux:heading>
-                @forelse ($byCategory as $row)
-                    <div class="flex justify-between border-b border-neutral-200 py-2 text-sm last:border-0 dark:border-neutral-700">
-                        <span>{{ $row->category?->name ?? 'Tanpa kategori' }}</span>
-                        <span>Rp {{ number_format($row->total, 0, ',', '.') }}</span>
+            <div class="flex flex-col gap-4 lg:col-span-2">
+                <section class="rounded-card bg-gradient-to-br from-primary to-primary-container p-6 text-on-primary shadow-soft">
+                    <div class="flex items-center justify-between">
+                        <p class="type-label-lg opacity-90">Saldo saat ini</p>
+                        <span class="rounded-full bg-white/20 px-3 py-1 type-label-md">{{ $monthLabel }}</span>
                     </div>
-                @empty
-                    <p class="text-sm text-neutral-500">Belum ada pengeluaran bulan ini.</p>
-                @endforelse
-            </div>
+                    <p class="type-display-lg-mobile mt-3 lg:type-display-lg">
+                        <x-ui.amount :value="$balance" />
+                    </p>
+                </section>
 
-            <div class="rounded-xl border border-neutral-200 p-4 dark:border-neutral-700">
-                <flux:heading size="lg" class="mb-3">Transaksi terbaru</flux:heading>
-                @forelse ($recent as $trx)
-                    <div class="flex justify-between border-b border-neutral-200 py-2 text-sm last:border-0 dark:border-neutral-700">
-                        <div>
-                            <p>{{ $trx->description ?? ($trx->type === 'income' ? 'Pemasukan' : ($trx->category?->name ?? 'Pengeluaran')) }}</p>
-                            <p class="text-xs text-neutral-500">{{ $trx->transaction_date->format('d M Y') }}</p>
+                <div class="grid grid-cols-2 gap-3">
+                    <x-ui.card>
+                        <div class="flex items-center justify-between">
+                            <p class="type-label-md text-on-surface-variant">Pemasukan</p>
+                            <span class="inline-flex size-8 items-center justify-center rounded-full bg-success-container text-on-success-container">
+                                <x-ui.icon name="south_west" class="text-[18px]" />
+                            </span>
                         </div>
-                        <span class="{{ $trx->type === 'income' ? 'text-green-600' : 'text-red-600' }}">
-                            {{ $trx->type === 'income' ? '+' : '-' }} Rp {{ number_format($trx->amount, 0, ',', '.') }}
-                        </span>
-                    </div>
-                @empty
-                    <p class="text-sm text-neutral-500">Belum ada transaksi.</p>
-                @endforelse
-            </div>
-        </div>
+                        <p class="type-title-lg mt-2 truncate text-on-surface"><x-ui.amount :value="$monthIncome" /></p>
+                    </x-ui.card>
 
+                    <x-ui.card>
+                        <div class="flex items-center justify-between">
+                            <p class="type-label-md text-on-surface-variant">Pengeluaran</p>
+                            <span class="inline-flex size-8 items-center justify-center rounded-full bg-error-container text-on-error-container">
+                                <x-ui.icon name="north_east" class="text-[18px]" />
+                            </span>
+                        </div>
+                        <p class="type-title-lg mt-2 truncate text-on-surface"><x-ui.amount :value="$monthExpense" /></p>
+                    </x-ui.card>
+                </div>
+            </div>
+
+            <section class="flex flex-col gap-4 lg:col-span-3">
+                <div class="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:px-0">
+                    <x-ui.chip :href="route('dashboard')" :active="! $activeCategory">Semua</x-ui.chip>
+                    @foreach ($categories as $category)
+                        <x-ui.chip :href="route('dashboard', ['category' => $category->id])"
+                            :active="(string) $activeCategory === (string) $category->id">{{ $category->name }}</x-ui.chip>
+                    @endforeach
+                </div>
+
+                <h2 class="type-title-lg text-on-surface">Transaksi terbaru</h2>
+
+                <x-ui.card class="divide-y divide-outline-variant/40" padding="px-4 py-1">
+                    @forelse ($recent as $transaction)
+                        <x-ui.transaction-row :transaction="$transaction" />
+                    @empty
+                        <p class="py-8 text-center type-body-md text-on-surface-variant">Belum ada transaksi.</p>
+                    @endforelse
+                </x-ui.card>
+            </section>
+        </div>
     </div>
 </x-layouts::app>

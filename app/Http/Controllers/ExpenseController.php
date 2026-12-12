@@ -12,7 +12,7 @@ class ExpenseController extends Controller
         $user = $request->user();
         $user->ensureDefaultCategories();
 
-        $categories = $user->categories()->orderBy('name')->get();
+        $categories = $user->orderedCategories()->get();
         $expenses = $user->transactions()
             ->with('category')
             ->where('type', 'expense')

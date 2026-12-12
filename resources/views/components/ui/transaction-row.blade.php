@@ -4,7 +4,7 @@
     $title = $transaction->description
         ?: ($isIncome ? 'Pemasukan' : ($transaction->category?->name ?? 'Pengeluaran'));
     $date = $transaction->transaction_date;
-    $subtitle = $date->isToday() ? 'Hari ini' : ($date->isYesterday() ? 'Kemarin' : $date->format('d M Y'));
+    $subtitle = $date->isToday() ? 'Hari ini' : ($date->isYesterday() ? 'Kemarin' : $date->locale('id')->translatedFormat('d M Y'));
 @endphp
 <div {{ $attributes->class('flex items-center gap-3 py-3') }}>
     <x-ui.category-icon :name="$transaction->category?->name" :income="$isIncome" />
